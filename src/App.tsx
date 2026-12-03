@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+﻿import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import HomePage from "./pages/HomePage";
 import WorkPage from "./pages/WorkPage";
@@ -11,8 +11,10 @@ import FAQPage from "./pages/FAQPage";
 import BookingPage from "./pages/BookingPage";
 
 export default function App() {
+  const base = import.meta.env.BASE_URL;
+  const routerProps = base === "/" ? {} : { basename: base };
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <BrowserRouter {...routerProps}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
