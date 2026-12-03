@@ -233,7 +233,6 @@ function Footer() {
                 { l: "Selected work", to: "/work" },
                 { l: "The studio", to: "/studio" },
                 { l: "Gallery", to: "/gallery" },
-                { l: "Stories", to: "/stories" },
                 { l: "Pricing", to: "/pricing" },
                 { l: "FAQ", to: "/faq" },
                 { l: "Book a date", to: "/booking" },
