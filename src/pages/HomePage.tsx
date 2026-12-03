@@ -317,7 +317,7 @@ function SocialProof() {
           </p>
         </Reveal>
 
-        <div className="mt-7 grid gap-4 md:grid-cols-3">
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {CLIENTS.map((c, i) => (
             <Reveal key={c.name} delay={i * 100}>
               <a
