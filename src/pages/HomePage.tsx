@@ -37,6 +37,11 @@ const CLIENTS = [
     url: "https://www.tiktok.com/@countryvocals",
     status: "Currently working with",
   },
+  {
+    name: "Go Praise",
+    url: "https://www.tiktok.com/@go_praise1",
+    status: "Currently working with",
+  },
 ];
 
 function Hero() {
