@@ -145,22 +145,6 @@ function Hero() {
                     </span>
                   </div>
                 </div>
-                <div className="hidden h-10 w-px bg-white/12 sm:block" aria-hidden="true" />
-                <div className="flex items-center gap-6 text-[13px]">
-                  <span>
-                    <strong className="block font-display text-xl text-cream-50">
-                      <Counter to={850} suffix="+" />
-                    </strong>
-                    <span className="text-cream-50/60">events captured</span>
-                  </span>
-                  <span>
-                    <strong className="block font-display text-xl text-cream-50">
-                      <Counter to={12} />
-                      yrs
-                    </strong>
-                    <span className="text-cream-50/60">behind the board</span>
-                  </span>
-                </div>
               </div>
             </Reveal>
           </div>

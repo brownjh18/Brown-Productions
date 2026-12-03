@@ -26,7 +26,6 @@ const SHOWCASE_TABS = [
       "https://images.pexels.com/photos/41194200/pexels-photo-41194200.jpeg?auto=compress&cs=tinysrgb&w=1200&h=750&fit=crop",
     alt: "Cameraman capturing a live event with professional equipment",
     stats: [
-      { k: "410+", v: "shows recorded" },
       { k: "32-track", v: "live multitrack" },
       { k: "4-cam", v: "synced 4K iso" },
     ],

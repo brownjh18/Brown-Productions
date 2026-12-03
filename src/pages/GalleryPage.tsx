@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, FolderOpen, ImageIcon, Images, PlayCircle } from "lucide-react";
+import { ArrowRight, FolderOpen, ImageIcon, Images, PlayCircle, RefreshCw } from "lucide-react";
 import { Reveal } from "../components/ui";
 
 type MediaItem = { id: string; name: string; type: "image" | "video" };
 type GalleryGroup = { name: string; folderId: string; items: MediaItem[] };
 
-const GALLERY_GROUPS: GalleryGroup[] = [
+const FALLBACK_GROUPS: GalleryGroup[] = [
   {
     name: "Adonai - VBS & Medical Camp",
     folderId: "15ENCwgSz9k4f_2p0DjI4C9vxzgDt1xOr",
@@ -99,6 +99,9 @@ function imageFallbackUrl(id: string) {
 
 function DriveImage({ id, alt, className }: { id: string; alt: string; className?: string }) {
   const [src, setSrc] = useState(imageThumbUrl(id));
+  useEffect(() => {
+    setSrc(imageThumbUrl(id));
+  }, [id]);
   return (
     <img
       src={src}
@@ -113,10 +116,56 @@ function DriveImage({ id, alt, className }: { id: string; alt: string; className
   );
 }
 
+function normalizeGroups(input: unknown): GalleryGroup[] | null {
+  if (!Array.isArray(input)) return null;
+  const groups: GalleryGroup[] = [];
+  for (const g of input) {
+    if (!g || typeof g !== "object") continue;
+    const name = typeof (g as any).name === "string" ? (g as any).name : "";
+    const folderId = typeof (g as any).folderId === "string" ? (g as any).folderId : "";
+    const rawItems = Array.isArray((g as any).items) ? (g as any).items : [];
+    if (!name || !folderId) continue;
+    const items: MediaItem[] = rawItems
+      .filter((it: any) => it && typeof it.id === "string" && (it.type === "image" || it.type === "video"))
+      .map((it: any) => ({ id: it.id, name: typeof it.name === "string" ? it.name : it.id, type: it.type }));
+    groups.push({ name, folderId, items });
+  }
+  return groups.length ? groups : null;
+}
+
 export default function GalleryPage() {
+  const [groups, setGroups] = useState<GalleryGroup[]>(FALLBACK_GROUPS);
   const [active, setActive] = useState(0);
   const [selected, setSelected] = useState<MediaItem | null>(null);
-  const group = GALLERY_GROUPS[active];
+  const [syncing, setSyncing] = useState(true);
+  const [synced, setSynced] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const res = await fetch("/api/gallery", { headers: { Accept: "application/json" } });
+        if (!res.ok) return;
+        const data = await res.json();
+        const next = normalizeGroups(data?.groups);
+        if (!cancelled && next) {
+          setGroups(next);
+          setActive((i) => Math.min(i, Math.max(0, next.length - 1)));
+          setSynced(true);
+        }
+      } catch {
+        // Keep fallback data when API is unavailable (e.g. GitHub Pages/static preview).
+      } finally {
+        if (!cancelled) setSyncing(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const group = groups[Math.min(active, groups.length - 1)] || groups[0];
 
   const counts = useMemo(() => {
     const images = group.items.filter((i) => i.type === "image").length;
@@ -135,7 +184,7 @@ export default function GalleryPage() {
           </Reveal>
           <Reveal delay={100}>
             <h1 id="gallery-heading" className="mt-5 font-display text-4xl font-medium tracking-tight sm:text-5xl">
-              Moments we’ve
+              Moments we've
               <span className="italic font-light text-gold-600"> captured.</span>
             </h1>
           </Reveal>
@@ -151,7 +200,7 @@ export default function GalleryPage() {
           <div className="mt-10 overflow-hidden rounded-[28px] border border-espresso-950/10 bg-white shadow-[0_20px_60px_-30px_rgba(10,8,6,0.3)]">
             <div className="border-b border-espresso-950/10 p-4 sm:p-5">
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Gallery folders">
-                {GALLERY_GROUPS.map((g, i) => {
+                {groups.map((g, i) => {
                   const isActive = i === active;
                   return (
                     <button
@@ -180,10 +229,18 @@ export default function GalleryPage() {
             </div>
 
             <div className="border-b border-espresso-950/10 px-5 py-4 sm:px-6">
-              <p className="text-[14px] font-semibold text-espresso-950">{group.name}</p>
-              <p className="text-[12.5px] text-espresso-950/55">
-                {counts.images} photo{counts.images !== 1 ? "s" : ""} · {counts.videos} video{counts.videos !== 1 ? "s" : ""}
-              </p>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-[14px] font-semibold text-espresso-950">{group.name}</p>
+                  <p className="text-[12.5px] text-espresso-950/55">
+                    {counts.images} photo{counts.images !== 1 ? "s" : ""} · {counts.videos} video{counts.videos !== 1 ? "s" : ""}
+                  </p>
+                </div>
+                <p className="inline-flex items-center gap-1.5 text-[11.5px] text-espresso-950/45">
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+                  {syncing ? "Updating from Drive" : synced ? "Synced from Drive" : "Gallery"}
+                </p>
+              </div>
             </div>
 
             {group.items.length === 0 ? (

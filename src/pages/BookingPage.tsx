@@ -128,7 +128,6 @@ export default function BookingPage() {
                     {[
                       { icon: Phone, label: "+256 742 076375 · call or WhatsApp", href: "tel:+256742076375" },
                       { icon: Mail, label: "brownjh18@gmail.com · booking email", href: "mailto:brownjh18@gmail.com" },
-                      { icon: Mail, label: "hello@brownproductions.ug", href: "mailto:hello@brownproductions.ug" },
                       { icon: MapPin, label: "Kampala, Uganda · available nationwide" },
                     ].map((r) => (
                       <li key={r.label} className="flex items-center gap-3 text-cream-50/85">
