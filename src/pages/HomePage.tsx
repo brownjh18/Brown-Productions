@@ -32,6 +32,11 @@ const CLIENTS = [
     url: "https://www.tiktok.com/@thewakeband",
     status: "Currently working with",
   },
+  {
+    name: "Country Vocals",
+    url: "https://www.tiktok.com/@countryvocals",
+    status: "Currently working with",
+  },
 ];
 
 function Hero() {
