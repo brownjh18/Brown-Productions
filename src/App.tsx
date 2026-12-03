@@ -12,7 +12,7 @@ import BookingPage from "./pages/BookingPage";
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
