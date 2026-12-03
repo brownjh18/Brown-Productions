@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, FolderOpen, ImageIcon, Images, PlayCircle, RefreshCw } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, FolderOpen, ImageIcon, Images, PlayCircle, RefreshCw } from "lucide-react";
 import { Reveal } from "../components/ui";
 
 type MediaItem = { id: string; name: string; type: "image" | "video" };
@@ -173,6 +173,38 @@ export default function GalleryPage() {
     return { images, videos };
   }, [group]);
 
+  const imageItems = useMemo(() => group.items.filter((i) => i.type === "image"), [group]);
+  const selectedIndex = selected ? imageItems.findIndex((i) => i.id === selected.id) : -1;
+
+  const showPrev = () => {
+    if (!imageItems.length) return;
+    setSelected((current) => {
+      const idx = current ? imageItems.findIndex((i) => i.id === current.id) : -1;
+      const nextIdx = idx <= 0 ? imageItems.length - 1 : idx - 1;
+      return imageItems[nextIdx];
+    });
+  };
+
+  const showNext = () => {
+    if (!imageItems.length) return;
+    setSelected((current) => {
+      const idx = current ? imageItems.findIndex((i) => i.id === current.id) : -1;
+      const nextIdx = idx < 0 || idx >= imageItems.length - 1 ? 0 : idx + 1;
+      return imageItems[nextIdx];
+    });
+  };
+
+  useEffect(() => {
+    if (!selected || selected.type !== "image") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); showPrev(); }
+      if (e.key === "ArrowRight") { e.preventDefault(); showNext(); }
+      if (e.key === "Escape") { e.preventDefault(); setSelected(null); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, imageItems]);
+
   return (
     <section aria-labelledby="gallery-heading" className="bg-cream-50 py-20 text-espresso-950 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -299,14 +331,41 @@ export default function GalleryPage() {
             aria-label={selected.name}
             onClick={() => setSelected(null)}
           >
-            <div className="w-full max-w-5xl overflow-hidden rounded-2xl border border-white/15 bg-espresso-900" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3">
-                <p className="truncate text-[13px] font-semibold text-cream-50">{selected.name}</p>
-                <button onClick={() => setSelected(null)} className="rounded-full border border-white/15 px-3 py-1.5 text-[12px] font-semibold text-cream-50 hover:bg-white/10">
-                  Close
-                </button>
+            <div className="relative w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
+              {imageItems.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={showPrev}
+                    className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/15 bg-espresso-950/70 p-2.5 text-cream-50 backdrop-blur transition hover:bg-espresso-950/90 sm:left-4 sm:p-3"
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={showNext}
+                    className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/15 bg-espresso-950/70 p-2.5 text-cream-50 backdrop-blur transition hover:bg-espresso-950/90 sm:right-4 sm:p-3"
+                    aria-label="Next image"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+              <div className="overflow-hidden rounded-2xl border border-white/15 bg-espresso-900">
+                <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3">
+                  <p className="min-w-0 truncate text-[13px] font-semibold text-cream-50">{selected.name}</p>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {imageItems.length > 1 && (
+                      <span className="text-[12px] text-cream-50/55">{selectedIndex + 1} / {imageItems.length}</span>
+                    )}
+                    <button onClick={() => setSelected(null)} className="rounded-full border border-white/15 px-3 py-1.5 text-[12px] font-semibold text-cream-50 hover:bg-white/10">
+                      Close
+                    </button>
+                  </div>
+                </div>
+                <DriveImage id={selected.id} alt={selected.name} className="max-h-[78vh] w-full bg-black object-contain" />
               </div>
-              <DriveImage id={selected.id} alt={selected.name} className="max-h-[78vh] w-full bg-black object-contain" />
             </div>
           </div>
         )}
